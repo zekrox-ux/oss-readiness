@@ -70,6 +70,19 @@ web_modules/
 .env.*
 !.env.example
 
+# Local credentials and secret material
+.aws/
+.ssh/
+.secrets/
+*.env
+.envrc
+/.npmrc
+*.secret
+*.pem
+*.key
+*.p12
+*.pfx
+
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
@@ -155,3 +168,16 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Temporary files and editor backups
+*.tmp
+*.temp
+*.swp
+*.swo
+*.bak
+*.orig
+*~
+/.tmp/
+/tmp/
+/temp/
+.DS_Store

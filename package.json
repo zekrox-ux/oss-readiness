@@ -1,0 +1,46 @@
+{
+  "name": "oss-readiness",
+  "version": "0.1.0",
+  "description": "A read-only CLI for open-source documentation, community, testing, development, and automation signals.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema": "./schemas/audit-report-v1.schema.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zekrox-ux/oss-readiness.git"
+  },
+  "bin": {
+    "oss-readiness": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "docs/scoring.md"
+  ],
+  "engines": {
+    "node": "^24.0.0 || ^26.0.0"
+  },
+  "scripts": {
+    "audit": "node --import tsx src/cli.ts",
+    "clean": "node --import tsx scripts/clean.ts",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "start": "node dist/cli.js",
+    "test": "npm run typecheck && vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/zekrox-ux/oss-readiness/schemas/audit-report-v1.schema.json",
+  "title": "OSS Readiness audit report v1",
+  "description": "Portable report format shared by the CLI, future dashboard, and GitHub Action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "repository",
+    "auditedAt",
+    "tool",
+    "rulesExecuted",
+    "findings",
+    "score",
+    "recommendations"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "repository": { "$ref": "#/$defs/repository" },
+    "auditedAt": { "type": "string", "format": "date-time" },
+    "tool": { "$ref": "#/$defs/tool" },
+    "rulesExecuted": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ruleExecution" }
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" }
+    },
+    "score": { "$ref": "#/$defs/score" },
+    "recommendations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/recommendation" }
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "string",
+      "enum": ["documentation", "community", "automation", "testing", "development"]
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["critical", "high", "medium", "low", "info"]
+    },
+    "ruleStatus": {
+      "type": "string",
+      "enum": ["passed", "failed", "error", "not_applicable"]
+    },
+    "ruleId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[.-][a-z0-9]+)*$"
+    },
+    "nonEmptyText": { "type": "string", "minLength": 1, "pattern": "\\S" },
+    "repository": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "root"],
+      "properties": {
+        "name": { "$ref": "#/$defs/nonEmptyText" },
+        "root": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "tool": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "const": "OSS Readiness" },
+        "version": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "ruleExecution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "category", "severity", "target", "status", "description", "evidence", "weight"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ruleId" },
+        "category": { "$ref": "#/$defs/category" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "target": { "$ref": "#/$defs/nonEmptyText" },
+        "status": { "$ref": "#/$defs/ruleStatus" },
+        "description": { "$ref": "#/$defs/nonEmptyText" },
+        "evidence": { "$ref": "#/$defs/nonEmptyText" },
+        "weight": { "type": "number", "minimum": 0 }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "category", "severity", "target", "description", "evidence", "recommendedRemediation"],
+      "properties": {
+        "ruleId": { "$ref": "#/$defs/ruleId" },
+        "category": { "$ref": "#/$defs/category" },
+        "severity": { "$ref": "#/$defs/severity" },
+        "target": { "$ref": "#/$defs/nonEmptyText" },
+        "description": { "$ref": "#/$defs/nonEmptyText" },
+        "evidence": { "$ref": "#/$defs/nonEmptyText" },
+        "recommendedRemediation": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ruleId", "priority", "title", "action"],
+      "properties": {
+        "ruleId": { "$ref": "#/$defs/ruleId" },
+        "priority": { "$ref": "#/$defs/severity" },
+        "title": { "$ref": "#/$defs/nonEmptyText" },
+        "action": { "$ref": "#/$defs/nonEmptyText" }
+      }
+    },
+    "categoryScore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "pointsEarned", "pointsAvailable", "scorePercent", "passed", "failed", "errored", "notApplicable"],
+      "properties": {
+        "category": { "$ref": "#/$defs/category" },
+        "pointsEarned": { "type": "number", "minimum": 0 },
+        "pointsAvailable": { "type": "number", "minimum": 0 },
+        "scorePercent": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 100 }, { "type": "null" }] },
+        "passed": { "type": "integer", "minimum": 0 },
+        "failed": { "type": "integer", "minimum": 0 },
+        "errored": { "type": "integer", "minimum": 0 },
+        "notApplicable": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "score": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "scorePercent", "pointsEarned", "pointsAvailable", "categories"],
+      "properties": {
+        "scope": { "const": "documentation-and-maintenance-signals-only" },
+        "scorePercent": { "oneOf": [{ "type": "integer", "minimum": 0, "maximum": 100 }, { "type": "null" }] },
+        "pointsEarned": { "type": "number", "minimum": 0 },
+        "pointsAvailable": { "type": "number", "minimum": 0 },
+        "categories": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/categoryScore" }
+        }
+      }
+    }
+  }
+}
